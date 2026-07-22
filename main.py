@@ -108,11 +108,9 @@ if __name__ == "__main__":
         estimated_tokens = token_count_response.total_tokens
         print(f"\nEstimated input tokens: {estimated_tokens}")
 
-        # Define a hypothetical token threshold for demonstration purposes
-        TOKEN_THRESHOLD = 500
-
-        if estimated_tokens > TOKEN_THRESHOLD:
-            print(f"WARNING: Input exceeds token threshold ({TOKEN_THRESHOLD}).")
+        # Use the token_threshold from the config
+        if estimated_tokens > config.token_threshold:
+            print(f"WARNING: Input exceeds token threshold ({config.token_threshold}).")
             print("Consider summarizing, truncating, or refining your prompt to reduce costs and improve efficiency.")
             # In a real application, one might implement:
             # - Automatic prompt truncation or summarization
