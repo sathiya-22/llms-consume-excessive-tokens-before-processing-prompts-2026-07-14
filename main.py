@@ -2,6 +2,7 @@ import os
 import google.generativeai as genai
 from config import Config
 import textwrap
+from src.token_truncator import truncate_prompt
 
 def main():
     # 1. Load configuration from config.py and environment variables
@@ -104,25 +105,24 @@ if __name__ == "__main__":
 
     # 5. Perform token counting *before* sending the request to the LLM
     try:
-        token_count_response = model.count_tokens(full_prompt)
+        truncated_prompt = truncate_prompt(full_prompt, config.token_threshold, model)
+        print(f"\nTruncated Prompt (first 200 chars):")
+        print(textwrap.fill(truncated_prompt[:200] + "...", width=80))
+
+        token_count_response = model.count_tokens(truncated_prompt)
         estimated_tokens = token_count_response.total_tokens
         print(f"\nEstimated input tokens: {estimated_tokens}")
 
-        # Use the token_threshold from the config
         if estimated_tokens > config.token_threshold:
             print(f"WARNING: Input exceeds token threshold ({config.token_threshold}).")
             print("Consider summarizing, truncating, or refining your prompt to reduce costs and improve efficiency.")
-            # In a real application, one might implement:
-            # - Automatic prompt truncation or summarization
-            # - User confirmation before proceeding with an expensive prompt
-            # - Aborting the request to prevent excessive token consumption
         else:
             print("Input token count is within acceptable limits.")
 
         # 6. Send the prompt to the model (only if deemed acceptable in a real scenario)
         print("\n--- Sending prompt to LLM ---")
         print("Generating response (this might take a moment)...")
-        response = model.generate_content(full_prompt)
+        response = model.generate_content(truncated_prompt)
 
         # 7. Print the model's response and actual output token count
         print("\n--- LLM Response ---")
