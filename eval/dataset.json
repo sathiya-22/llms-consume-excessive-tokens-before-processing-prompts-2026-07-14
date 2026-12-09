@@ -1,0 +1,32 @@
+```json
+[
+  {
+    "name": "short_prompt_below_threshold",
+    "prompt": "Hello world! This is a short prompt.",
+    "max_tokens": 10,
+    "expected_pass": true,
+    "description": "Prompt token count (5) is below the threshold; truncate_prompt should return the original prompt."
+  },
+  {
+    "name": "exact_threshold",
+    "prompt": "one two three four five six seven eight nine ten",
+    "max_tokens": 10,
+    "expected_pass": true,
+    "description": "Prompt token count equals the threshold; function should return the original prompt."
+  },
+  {
+    "name": "long_prompt_above_threshold",
+    "prompt": "word " * 50,
+    "max_tokens": 30,
+    "expected_pass": true,
+    "description": "Prompt token count (50) exceeds threshold; function should return a string whose token count does not exceed 30."
+  },
+  {
+    "name": "non_ascii_characters",
+    "prompt": "😀 " * 40,
+    "max_tokens": 20,
+    "expected_pass": true,
+    "description": "Unicode emojis count as separate tokens; truncated result must respect token limit."
+  }
+]
+```
